@@ -1,0 +1,47 @@
+name: Build ARM APPX for Lumia 640
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2019
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Generate Placeholder Assets
+      shell: powershell
+      run: |
+        New-Item -ItemType Directory -Force -Path "Assets"
+        Add-Type -AssemblyName System.Drawing
+        function Create-Png($path, $w, $h) {
+          $bmp = New-Object System.Drawing.Bitmap($w, $h)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.Clear([System.Drawing.Color]::FromArgb(24, 119, 242))
+          $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose()
+          $bmp.Dispose()
+        }
+        Create-Png "Assets\StoreLogo.png" 50 50
+        Create-Png "Assets\Square44x44Logo.png" 44 44
+        Create-Png "Assets\Square150x150Logo.png" 150 150
+        Create-Png "Assets\Wide310x150Logo.png" 310 150
+
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v1.3.1
+
+    - name: Restore NuGet Packages
+      run: nuget restore LumiaLiteBrowser.csproj
+
+    - name: Build ARM APPX Package
+      run: msbuild LumiaLiteBrowser.csproj /p:Configuration=Release /p:Platform=ARM /p:AppxPackageDir="AppPackages\" /p:UapAppxPackageBuildMode=StoreUpload
+
+    - name: Upload APPX Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: LumiaLiteBrowser-ARM-APPX
+        path: AppPackages\**\*
