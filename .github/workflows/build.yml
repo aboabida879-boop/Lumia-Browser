@@ -9,10 +9,9 @@ jobs:
   build:
     runs-on: windows-latest
 
-
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Generate Placeholder Assets
       shell: powershell
@@ -33,7 +32,7 @@ jobs:
         Create-Png "Assets\Wide310x150Logo.png" 310 150
 
     - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v1.3.1
+      uses: microsoft/setup-msbuild@v2
 
     - name: Restore NuGet Packages
       run: nuget restore LumiaLiteBrowser.csproj
@@ -42,7 +41,7 @@ jobs:
       run: msbuild LumiaLiteBrowser.csproj /p:Configuration=Release /p:Platform=ARM /p:AppxPackageDir="AppPackages\" /p:UapAppxPackageBuildMode=StoreUpload
 
     - name: Upload APPX Artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: LumiaLiteBrowser-ARM-APPX
         path: AppPackages\**\*
