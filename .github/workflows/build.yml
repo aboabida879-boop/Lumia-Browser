@@ -38,13 +38,10 @@ jobs:
       shell: pwsh
       run: |
         $sdkDir = "C:\Program Files (x86)\Windows Kits\10\Include"
-        $selectedSdk = Get-ChildItem $sdkDir -Directory |
-          Where-Object { $_.Name -match '^10\.0\.(\d+)\.0$' -and [int]$Matches[1] -le 22621 } |
-          Sort-Object Name -Descending |
-          Select-Object -First 1 -ExpandProperty Name
-        if (-not $selectedSdk) { $selectedSdk = "10.0.22621.0" }
-        Write-Host "Using TargetPlatformVersion: $selectedSdk"
-        msbuild LumiaLiteBrowser.csproj /restore /p:Configuration=Release /p:Platform=ARM /p:TargetPlatformVersion=$selectedSdk /p:TargetPlatformMinVersion=10.0.14393.0 /p:AppxPackageDir="AppPackages\" /p:UapAppxPackageBuildMode=StoreUpload
+        $latestSdk = Get-ChildItem $sdkDir -Directory | Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty Name
+        if (-not $latestSdk) { $latestSdk = "10.0.26100.0" }
+        Write-Host "Using SDK: $latestSdk"
+        msbuild LumiaLiteBrowser.csproj /restore /p:Configuration=Release /p:Platform=ARM /p:TargetPlatformVersion=$latestSdk /p:TargetPlatformMinVersion=10.0.14393.0 /p:AppxPackageDir="AppPackages\" /p:UapAppxPackageBuildMode=StoreUpload
 
     - name: Upload APPX Artifact
       uses: actions/upload-artifact@v4
